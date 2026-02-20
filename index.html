@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Autoevaluación Diagnóstica para PyMEs - [Tu Nombre], Consultor Empresarial</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <style>
+    :root {
+      --primary: #0d47a1;
+      --secondary: #00897b;
+      --bg: #f4f8fb;
+      --text: #1f2d3d;
+      --muted: #5f6c7b;
+      --white: #ffffff;
+      --good: #2e7d32;
+      --mid: #f9a825;
+      --bad: #c62828;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 1.2rem;
+    }
+
+    .card {
+      background: var(--white);
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(13, 71, 161, 0.08);
+      overflow: hidden;
+      margin-bottom: 1rem;
+    }
+
+    header {
+      background: linear-gradient(130deg, var(--primary), var(--secondary));
+      color: var(--white);
+      padding: 1rem;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .logo-placeholder {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+      border: 2px solid rgba(255,255,255,.45);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+    }
+
+    h1 {
+      font-size: 1.3rem;
+      margin: 0;
+    }
+
+    .subtitle {
+      margin: .35rem 0 0;
+      opacity: .95;
+      font-size: .95rem;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: .4rem;
+      padding: .9rem;
+      background: #e9f1f9;
+    }
+
+    .tab-btn {
+      border: 0;
+      border-radius: 8px;
+      padding: .65rem .5rem;
+      background: #d7e5f6;
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+      transition: .2s ease;
+    }
+
+    .tab-btn.active,
+    .tab-btn:hover {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .tab-content {
+      display: none;
+      padding: 1rem;
+    }
+
+    .tab-content.active { display: block; }
+
+    .question {
+      border-bottom: 1px solid #ebeff5;
+      padding: .7rem 0;
+      display: flex;
+      gap: .7rem;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .question label {
+      flex: 1;
+      padding-right: .8rem;
+      font-size: .95rem;
+    }
+
+    select {
+      min-width: 70px;
+      padding: .35rem;
+      border-radius: 6px;
+      border: 1px solid #c9d5e4;
+      background: #fff;
+    }
+
+    .actions {
+      display: flex;
+      gap: .6rem;
+      flex-wrap: wrap;
+      padding: 1rem;
+    }
+
+    button, .btn-link {
+      border: 0;
+      border-radius: 8px;
+      padding: .7rem 1rem;
+      cursor: pointer;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #calculateBtn { background: var(--secondary); color: #fff; }
+    #downloadPdfBtn { background: var(--primary); color: #fff; }
+    .btn-link { background: #25D366; color: #fff; }
+
+    .results {
+      padding: 1rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: .8rem 0;
+      font-size: .95rem;
+    }
+
+    th, td {
+      border: 1px solid #dde6f1;
+      padding: .55rem;
+      text-align: left;
+    }
+
+    th {
+      background: #f0f6fc;
+    }
+
+    .status-alto { color: var(--good); font-weight: 700; }
+    .status-medio { color: var(--mid); font-weight: 700; }
+    .status-bajo { color: var(--bad); font-weight: 700; }
+
+    .global-box {
+      background: #f4fbf9;
+      border: 1px solid #d4ece6;
+      border-radius: 10px;
+      padding: .85rem;
+      margin-bottom: 1rem;
+    }
+
+    .recommendations ul {
+      margin: .4rem 0 0 1.1rem;
+      padding: 0;
+    }
+
+    footer {
+      text-align: center;
+      font-size: .9rem;
+      color: var(--muted);
+      padding: .9rem;
+    }
+
+    @media (max-width: 780px) {
+      .tabs { grid-template-columns: repeat(2, 1fr); }
+      .question { flex-direction: column; align-items: flex-start; }
+      select { width: 100%; }
+    }
+
+    @media (max-width: 480px) {
+      .tabs { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <header>
+        <div class="header-top">
+          <div class="logo-placeholder">LOGO</div>
+          <div>
+            <h1>Autoevaluación Diagnóstica para PyMEs - [Tu Nombre], Consultor Empresarial</h1>
+            <p class="subtitle">Evalúa en minutos el estado de tu empresa por áreas clave con escala del 1 (muy bajo) al 5 (óptimo).</p>
+          </div>
+        </div>
+      </header>
+
+      <div class="tabs" id="tabs"></div>
+      <form id="diagnosticForm"></form>
+
+      <div class="actions">
+        <button id="calculateBtn" type="button">Calcular Diagnóstico</button>
+        <button id="downloadPdfBtn" type="button">Descargar PDF</button>
+        <a class="btn-link" href="https://wa.me/5215512345678?text=Hola%2C%20quiero%20agendar%20una%20asesor%C3%ADa%20de%20diagn%C3%B3stico%20empresarial" target="_blank" rel="noopener noreferrer">Contactar consultor</a>
+      </div>
+    </div>
+
+    <div class="card results" id="resultsSection">
+      <h2>Resultados del Diagnóstico</h2>
+      <p>Completa tus respuestas y presiona <strong>Calcular Diagnóstico</strong>.</p>
+      <div id="resultsContent"></div>
+      <canvas id="resultsChart" height="120"></canvas>
+    </div>
+
+    <footer>
+      Herramienta gratuita para emprendedores. Desarrollado en 2026
+    </footer>
+  </div>
+
+  <script>
+    const areas = {
+      "Finanzas": [
+        "¿Tienes flujo de caja proyectado al menos para 3 meses?",
+        "¿Controlas tus costos fijos y variables mensualmente?",
+        "¿Separas finanzas personales y de la empresa?",
+        "¿Analizas indicadores de rentabilidad (margen bruto/neto)?",
+        "¿Tienes metas financieras claras por trimestre?"
+      ],
+      "Marketing": [
+        "¿Tienes definido un cliente ideal (buyer persona)?",
+        "¿Cuentas con un plan de marketing mensual?",
+        "¿Mides resultados de campañas (leads, alcance, conversiones)?",
+        "¿Tu marca tiene presencia digital consistente?",
+        "¿Realizas acciones para fidelizar clientes actuales?"
+      ],
+      "Ventas": [
+        "¿Existe un proceso comercial estandarizado?",
+        "¿Das seguimiento formal a prospectos?",
+        "¿Conoces tu tasa de cierre mensual?",
+        "¿Tu equipo domina técnicas de negociación?",
+        "¿Usas CRM o herramienta para gestionar clientes?"
+      ],
+      "Compras/Inventarios": [
+        "¿Tienes políticas de compras definidas?",
+        "¿Controlas niveles mínimos y máximos de inventario?",
+        "¿Evalúas tiempos y calidad de proveedores?",
+        "¿Registras rotación y mermas de inventario?",
+        "¿Planeas compras con base en demanda histórica?"
+      ],
+      "Procesos": [
+        "¿Tus procesos clave están documentados?",
+        "¿Tienes indicadores operativos por área?",
+        "¿Estandarizas tareas repetitivas?",
+        "¿Detectas y corriges cuellos de botella?",
+        "¿Realizas mejora continua periódica?"
+      ],
+      "RH": [
+        "¿Cuentas con perfiles de puesto actualizados?",
+        "¿Tienes proceso estructurado de reclutamiento y selección?",
+        "¿Evalúas desempeño de forma periódica?",
+        "¿Existe un plan de capacitación anual?",
+        "¿Mides clima laboral y rotación de personal?"
+      ]
+    };
+
+    const recommendations = {
+      "Finanzas": "Implementa software de contabilidad, presupuesto mensual y control de flujo de efectivo.",
+      "Marketing": "Define estrategia digital con contenido, métricas y campañas enfocadas al cliente ideal.",
+      "Ventas": "Estandariza tu embudo comercial y usa CRM para mejorar seguimiento y cierre.",
+      "Compras/Inventarios": "Automatiza controles de inventario y evalúa proveedores con KPIs de cumplimiento.",
+      "Procesos": "Documenta procesos críticos y establece indicadores para productividad y calidad.",
+      "RH": "Fortalece selección, capacitación y evaluación de desempeño con objetivos claros."
+    };
+
+    const tabsContainer = document.getElementById("tabs");
+    const form = document.getElementById("diagnosticForm");
+    const resultsContent = document.getElementById("resultsContent");
+    const calculateBtn = document.getElementById("calculateBtn");
+    const downloadPdfBtn = document.getElementById("downloadPdfBtn");
+
+    let chart;
+
+    function createTabsAndQuestions() {
+      const savedAnswers = JSON.parse(localStorage.getItem("diagnosticAnswers") || "{}");
+      let tabIndex = 0;
+
+      Object.entries(areas).forEach(([area, questions]) => {
+        const tabBtn = document.createElement("button");
+        tabBtn.type = "button";
+        tabBtn.className = `tab-btn ${tabIndex === 0 ? "active" : ""}`;
+        tabBtn.textContent = area;
+        tabBtn.dataset.target = `tab-${tabIndex}`;
+        tabsContainer.appendChild(tabBtn);
+
+        const section = document.createElement("section");
+        section.className = `tab-content ${tabIndex === 0 ? "active" : ""}`;
+        section.id = `tab-${tabIndex}`;
+
+        questions.forEach((question, qIndex) => {
+          const key = `${area}-${qIndex}`;
+          const wrapper = document.createElement("div");
+          wrapper.className = "question";
+
+          const label = document.createElement("label");
+          label.setAttribute("for", key);
+          label.textContent = question;
+
+          const select = document.createElement("select");
+          select.name = key;
+          select.id = key;
+          for (let i = 1; i <= 5; i++) {
+            const option = document.createElement("option");
+            option.value = i;
+            option.textContent = i;
+            if ((savedAnswers[key] && Number(savedAnswers[key]) === i) || (!savedAnswers[key] && i === 3)) {
+              option.selected = true;
+            }
+            select.appendChild(option);
+          }
+
+          select.addEventListener("change", saveAnswers);
+
+          wrapper.append(label, select);
+          section.appendChild(wrapper);
+        });
+
+        form.appendChild(section);
+        tabIndex++;
+      });
+    }
+
+    function activateTabs() {
+      tabsContainer.addEventListener("click", (e) => {
+        if (!e.target.classList.contains("tab-btn")) return;
+
+        document.querySelectorAll(".tab-btn").forEach(btn => btn.classList.remove("active"));
+        document.querySelectorAll(".tab-content").forEach(tab => tab.classList.remove("active"));
+
+        e.target.classList.add("active");
+        const target = document.getElementById(e.target.dataset.target);
+        if (target) target.classList.add("active");
+      });
+    }
+
+    function saveAnswers() {
+      const values = {};
+      Object.keys(areas).forEach(area => {
+        areas[area].forEach((_, idx) => {
+          const key = `${area}-${idx}`;
+          values[key] = document.getElementById(key).value;
+        });
+      });
+      localStorage.setItem("diagnosticAnswers", JSON.stringify(values));
+    }
+
+    function classify(score) {
+      if (score > 80) return { label: "Alto (Excelente base)", className: "status-alto" };
+      if (score >= 50) return { label: "Medio (Oportunidades de mejora)", className: "status-medio" };
+      return { label: "Bajo (Acción inmediata)", className: "status-bajo" };
+    }
+
+    function calculateDiagnosis() {
+      const areaScores = {};
+
+      Object.entries(areas).forEach(([area, questions]) => {
+        let sum = 0;
+        questions.forEach((_, idx) => {
+          const val = Number(document.getElementById(`${area}-${idx}`).value);
+          sum += val;
+        });
+        areaScores[area] = (sum / (questions.length * 5)) * 100;
+      });
+
+      const globalAverage = Object.values(areaScores).reduce((a, b) => a + b, 0) / Object.keys(areaScores).length;
+
+      renderResults(areaScores, globalAverage);
+      localStorage.setItem("diagnosticResults", JSON.stringify({ areaScores, globalAverage }));
+      saveAnswers();
+    }
+
+    function renderResults(areaScores, globalAverage) {
+      const globalStatus = classify(globalAverage);
+
+      let tableRows = "";
+      let recRows = "";
+
+      Object.entries(areaScores).forEach(([area, score]) => {
+        const status = classify(score);
+        tableRows += `
+          <tr>
+            <td>${area}</td>
+            <td>${score.toFixed(1)}%</td>
+            <td class="${status.className}">${status.label}</td>
+          </tr>
+        `;
+
+        recRows += `<li><strong>${area}:</strong> ${recommendations[area]}</li>`;
+      });
+
+      resultsContent.innerHTML = `
+        <div class="global-box">
+          <strong>Promedio Global:</strong> ${globalAverage.toFixed(1)}% 
+          <span class="${globalStatus.className}">(${globalStatus.label})</span>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Área</th>
+              <th>Resultado</th>
+              <th>Interpretación</th>
+            </tr>
+          </thead>
+          <tbody>${tableRows}</tbody>
+        </table>
+
+        <div class="recommendations">
+          <h3>Recomendaciones por área</h3>
+          <ul>${recRows}</ul>
+        </div>
+      `;
+
+      drawChart(areaScores);
+    }
+
+    function drawChart(areaScores) {
+      const ctx = document.getElementById("resultsChart");
+      if (chart) chart.destroy();
+
+      chart = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: Object.keys(areaScores),
+          datasets: [{
+            label: "% de madurez por área",
+            data: Object.values(areaScores).map(v => Number(v.toFixed(1))),
+            backgroundColor: [
+              "#0d47a1", "#1565c0", "#1976d2", "#00897b", "#26a69a", "#66bb6a"
+            ],
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 100,
+              ticks: { callback: value => value + "%" }
+            }
+          }
+        }
+      });
+    }
+
+    function loadSavedResults() {
+      const saved = JSON.parse(localStorage.getItem("diagnosticResults") || "null");
+      if (saved?.areaScores && typeof saved.globalAverage === "number") {
+        renderResults(saved.areaScores, saved.globalAverage);
+      }
+    }
+
+    calculateBtn.addEventListener("click", calculateDiagnosis);
+
+    downloadPdfBtn.addEventListener("click", () => {
+      const element = document.getElementById("resultsSection");
+      const opt = {
+        margin: 0.4,
+        filename: "diagnostico-empresarial.pdf",
+        image: { type: "jpeg", quality: 0.98 },
+        html2canvas: { scale: 2 },
+        jsPDF: { unit: "in", format: "letter", orientation: "portrait" }
+      };
+      html2pdf().set(opt).from(element).save();
+    });
+
+    createTabsAndQuestions();
+    activateTabs();
+    loadSavedResults();
+  </script>
+</body>
+</html>
